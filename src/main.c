@@ -1748,6 +1748,8 @@ int main(int argc, char *argv[]) {
          fprintf(stderr, "--rdy is incompatible with byte mode\n");
          return 1;
       }
+      // RDY is not sampled in byte mode, so don't let it default to a pin
+      arguments.idx_rdy = UNDEFINED;
       if (arguments.idx_vpa != UNSPECIFIED) {
          fprintf(stderr, "--vpa is incompatible with byte mode\n");
          return 1;
