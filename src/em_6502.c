@@ -83,6 +83,17 @@ static int aland        = 0;
 static int c02          = 0;
 static int bbctube      = 0;
 static int master_nordy = 0;
+static int acorn_vectors = 0;
+
+// Master ACCCON bit 6 (TST): reads of &FC00-&FEFF come from the MOS ROM, at full speed.
+// Writes still go to the devices.
+static int master_tst = 0;
+
+// Which half of the Master's 1MHz clock an access in cycle 3 of the next instruction begins in
+static int mhz1_phase = 1;
+
+// A store has proven it
+static int mhz1_phase_sure = 0;
 
 static InstrType *instr_table;
 
@@ -258,9 +269,64 @@ static void interrupt(sample_t *sample_q, int num_cycles, instruction_t *instruc
    PC = vector;
 }
 
-static int get_num_cycles(sample_t *sample_q, int intr_seen) {
+// The address used by the indirect modes that a 1MHz device could be accessed with, or -1
+static int get_indirect_ea(sample_t *sample_q, InstrType *instr) {
+   int ea;
+   switch (instr->mode) {
+   case INDX:
+      return (sample_q[4].data << 8) + sample_q[3].data;
+   case INDY:
+      ea = (sample_q[3].data << 8) + sample_q[2].data;
+      return (Y >= 0) ? ((ea + Y) & 0xffff) : ea;
+   case IND:
+      return (sample_q[3].data << 8) + sample_q[2].data;
+   default:
+      return -1;
+   }
+}
 
-   static int mhz1_phase = 1;
+// Master devices that are accessed at 1MHz
+static int is_master_1mhz(int ea, int write) {
+   int page = ea >> 8;
+   int op1  = ea & 0xff;
+   return (page == 0xfc) ||              // &FC00-&FCFF
+          (page == 0xfd) ||              // &FD00-&FDFF
+          (page == 0xfe && (
+          ((op1 & 0xE0) == 0x00) ||      // &FE00-&FE1F
+          ((op1 & 0xFC) == 0x28) ||      // &FE28-&FE2B, the disc controller
+          (((op1 & 0xFC) == 0x24) && write) || // &FE24-&FE27, the drive control latch, when written only
+          ((op1 & 0xC0) == 0x40) ||      // &FE40-&FE7F
+          ((op1 & 0xE0) == 0x80)         // &FE80-&FE9F
+          ));
+}
+
+// A store holds its byte on the bus for one or two extra cycles, which shows the 1MHz clock phase.
+// If it's there for two, the second may instead be the next opcode, such as INC after a store of
+// &EE. So that can't change what is already sure.
+static void learn_1mhz_phase(sample_t *sample_q, int last) {
+   int even = !(last & 1);
+   if (sample_q[last].data != sample_q[last + 1].data) {
+      printf("fail: 1MHz access not extended as expected\n");
+   } else if (sample_q[last].data != sample_q[last + 2].data) {
+      mhz1_phase = even;
+      mhz1_phase_sure = 1;
+   } else if (!mhz1_phase_sure) {
+      mhz1_phase = !even;
+   }
+}
+
+// Extra cycles for a 1MHz device that is accessed in the cycle "last"
+static int get_1mhz_cycles(sample_t *sample_q, int last, int write) {
+   // mhz1_phase is for an access in cycle 3, or any odd cycle. In an even one it's the opposite.
+   int even = !(last & 1);
+   // Use the write to determine 1MHz clock phase
+   if (write) {
+      learn_1mhz_phase(sample_q, last);
+   }
+   return 1 + (mhz1_phase ^ even);
+}
+
+static int get_num_cycles(sample_t *sample_q, int intr_seen) {
 
    if (intr_seen) {
       mhz1_phase ^= 1;
@@ -402,33 +468,16 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
    // Master specific behaviour to remain in sync if rdy is not available
    if (master_nordy) {
       if (instr->len == 3) {
-         if ((op2 == 0xfc) ||              // &FC00-&FCFF
-             (op2 == 0xfd) ||              // &FD00-&FDFF
-             (op2 == 0xfe && (
-             ((op1 & 0xE0) == 0x00) ||     // &FE00-&FE1F
-             ((op1 & 0xFC) == 0x28) ||     // &FE28-&FE2B, the disc controller
-             (((op1 & 0xFC) == 0x24) &&    // &FE24-&FE27, the drive control latch, when written only
-              (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E || opcode == 0x9C || opcode == 0x9D)) ||
-             ((op1 & 0xC0) == 0x40) ||     // &FE40-&FE7F
-             ((op1 & 0xE0) == 0x80) ||     // &FE80-&FE9F
-             ((op1 & 0xE0) == 0xC0)        // &FEC0-&FEDF
-            ))) {
+         int write = opcode == 0x8C || opcode == 0x8D || opcode == 0x8E || opcode == 0x9C || opcode == 0x9D;
+         if (master_tst && instr->optype != RMWOP) {
+            // Only a write gets as far as the device. A dummy read before it does not.
+            if (instr->optype == WRITEOP && is_master_1mhz((op2 << 8) | op1, 1)) {
+               cycle_count += get_1mhz_cycles(sample_q, cycle_count - 1, 1);
+            }
+         } else if (is_master_1mhz((op2 << 8) | op1, write)) {
             // Use STA/STX/STA to determine 1MHz clock phase
             if (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E) {
-               if (sample_q[3].data == sample_q[4].data) {
-                  int new_phase;
-                  if (sample_q[3].data == sample_q[5].data) {
-                     new_phase = 1;
-                  } else {
-                     new_phase = 0;
-                  }
-                  if (mhz1_phase != new_phase) {
-                     //printf("correcting 1MHz phase\n");
-                     mhz1_phase = new_phase;
-                  }
-               } else {
-                  printf("fail: 1MHz access not extended as expected\n");
-               }
+               learn_1mhz_phase(sample_q, 3);
             }
             // Correct cycle count based on expected cycle stretching behaviour
             if (opcode == 0x9D) {
@@ -438,6 +487,10 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
                cycle_count += 1 + mhz1_phase;
             }
          }
+      } else if ((!master_tst || instr->optype == WRITEOP) && is_master_1mhz(get_indirect_ea(sample_q, instr), instr->optype == WRITEOP)) {
+         // The cycle that accesses the device. In decimal mode there is one more after it.
+         int last = cycle_count - 1 - (instr->decimalcorrect && D == 1);
+         cycle_count += get_1mhz_cycles(sample_q, last, instr->optype == WRITEOP);
       }
       // Toggle the phase every cycle
       mhz1_phase ^= (cycle_count & 1);
@@ -528,6 +581,9 @@ static void em_6502_init(arguments_t *args) {
    // It's needed when rdy is not being explicitely sampled
    master_nordy = (args->machine == MACHINE_MASTER) && (args->idx_rdy < 0);
 
+   // The interrupt vectors of these are &0D00 or in the MOS
+   acorn_vectors = (args->machine == MACHINE_BEEB) || (args->machine == MACHINE_MASTER) || (args->machine == MACHINE_ELK);
+
    if (args->cpu_type == CPU_65C02_ARLET) {
       // Arlet's 65C02 is really an NMOS 6502 with extra instructions
       // The NMOS instructions have NMOS cycle counts
@@ -607,7 +663,6 @@ static void em_6502_init(arguments_t *args) {
    }
 }
 
-
 static int em_6502_match_interrupt(sample_t *sample_q, int num_samples) {
    // Check we have enough valid samples
    if (num_samples < 7) {
@@ -627,6 +682,12 @@ static int em_6502_match_interrupt(sample_t *sample_q, int num_samples) {
       // If not, then we use a heuristic, based on what we expect to see on the data
       // bus in cycles 2, 3 and 4, i.e. PCH, PCL, PSW
       if (sample_q[2].data == ((PC >> 8) & 0xff) && sample_q[3].data == (PC & 0xff)) {
+         // PLA at &9AA3 looks the same if it pulls &A3 and the byte below that is &9A,
+         // so see that it goes on at the address in a vector
+         int vector = sample_q[5].data | (sample_q[6].data << 8);
+         if (acorn_vectors && vector < 0xc000 && vector != 0x0d00) {
+            return 0;
+         }
          // Now test unused flag is 1, B is 0
          if ((sample_q[4].data & 0x30) == 0x20) {
             // Finally test all other known flags match
@@ -660,6 +721,7 @@ static void em_6502_reset(sample_t *sample_q, int num_cycles, instruction_t *ins
    Z = -1;
    C = -1;
    I = 1;
+   master_tst = 0;
    if (c02) {
       D = 0;
    }
@@ -874,6 +936,9 @@ static void em_6502_emulate(sample_t *sample_q, int num_cycles, instruction_t *i
 
          // Model memory writes based on result seen on bus
          if (ea >= 0) {
+            if (ea == 0xfe34) {
+               master_tst = (operand2 >> 6) & 1;
+            }
             memory_write(operand2,  ea, MEM_DATA);
          }
       }
@@ -1027,6 +1092,10 @@ static char *em_6502_get_state(char *buffer) {
 static int em_6502_get_and_clear_fail() {
    int ret = failflag;
    failflag = 0;
+   if (ret) {
+      // It may have lost its place, and so the 1MHz clock
+      mhz1_phase_sure = 0;
+   }
    return ret;
 }
 
