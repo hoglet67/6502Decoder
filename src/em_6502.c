@@ -84,6 +84,10 @@ static int c02          = 0;
 static int bbctube      = 0;
 static int master_nordy = 0;
 
+// Which half of the Master's 1MHz clock an access begins in, and whether a store has proven it
+static int mhz1_phase      = 1;
+static int mhz1_phase_sure = 0;
+
 static InstrType *instr_table;
 
 static AddrModeType addr_mode_table[] = {
@@ -260,8 +264,6 @@ static void interrupt(sample_t *sample_q, int num_cycles, instruction_t *instruc
 
 static int get_num_cycles(sample_t *sample_q, int intr_seen) {
 
-   static int mhz1_phase = 1;
-
    if (intr_seen) {
       mhz1_phase ^= 1;
       return 7;
@@ -415,15 +417,14 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
             // Use STA/STX/STA to determine 1MHz clock phase
             if (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E) {
                if (sample_q[3].data == sample_q[4].data) {
-                  int new_phase;
-                  if (sample_q[3].data == sample_q[5].data) {
-                     new_phase = 1;
-                  } else {
-                     new_phase = 0;
-                  }
-                  if (mhz1_phase != new_phase) {
-                     //printf("correcting 1MHz phase\n");
-                     mhz1_phase = new_phase;
+                  // The store holds its byte on the bus for one or two extra cycles. If it's there
+                  // for two, the second may instead be the next opcode, such as INC after a store of
+                  // &EE. So that can't change a phase that is already sure.
+                  if (sample_q[3].data != sample_q[5].data) {
+                     mhz1_phase = 0;
+                     mhz1_phase_sure = 1;
+                  } else if (!mhz1_phase_sure) {
+                     mhz1_phase = 1;
                   }
                } else {
                   printf("fail: 1MHz access not extended as expected\n");
@@ -1026,6 +1027,10 @@ static char *em_6502_get_state(char *buffer) {
 static int em_6502_get_and_clear_fail() {
    int ret = failflag;
    failflag = 0;
+   if (ret) {
+      // It may have lost its place, and so the 1MHz clock
+      mhz1_phase_sure = 0;
+   }
    return ret;
 }
 
