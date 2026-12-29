@@ -83,6 +83,11 @@ static int aland        = 0;
 static int c02          = 0;
 static int bbctube      = 0;
 static int master_nordy = 0;
+static int acorn_vectors = 0;
+
+// Which half of the Master's 1MHz clock an access begins in, and whether a store has proven it
+static int mhz1_phase      = 1;
+static int mhz1_phase_sure = 0;
 
 static InstrType *instr_table;
 
@@ -260,8 +265,6 @@ static void interrupt(sample_t *sample_q, int num_cycles, instruction_t *instruc
 
 static int get_num_cycles(sample_t *sample_q, int intr_seen) {
 
-   static int mhz1_phase = 1;
-
    if (intr_seen) {
       mhz1_phase ^= 1;
       return 7;
@@ -410,21 +413,19 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
              (((op1 & 0xFC) == 0x24) &&    // &FE24-&FE27, the drive control latch, when written only
               (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E || opcode == 0x9C || opcode == 0x9D)) ||
              ((op1 & 0xC0) == 0x40) ||     // &FE40-&FE7F
-             ((op1 & 0xE0) == 0x80) ||     // &FE80-&FE9F
-             ((op1 & 0xE0) == 0xC0)        // &FEC0-&FEDF
+             ((op1 & 0xE0) == 0x80)        // &FE80-&FE9F
             ))) {
             // Use STA/STX/STA to determine 1MHz clock phase
             if (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E) {
                if (sample_q[3].data == sample_q[4].data) {
-                  int new_phase;
-                  if (sample_q[3].data == sample_q[5].data) {
-                     new_phase = 1;
-                  } else {
-                     new_phase = 0;
-                  }
-                  if (mhz1_phase != new_phase) {
-                     //printf("correcting 1MHz phase\n");
-                     mhz1_phase = new_phase;
+                  // The store holds its byte on the bus for one or two extra cycles. If it's there
+                  // for two, the second may instead be the next opcode, such as INC after a store of
+                  // &EE. So that can't change a phase that is already sure.
+                  if (sample_q[3].data != sample_q[5].data) {
+                     mhz1_phase = 0;
+                     mhz1_phase_sure = 1;
+                  } else if (!mhz1_phase_sure) {
+                     mhz1_phase = 1;
                   }
                } else {
                   printf("fail: 1MHz access not extended as expected\n");
@@ -528,6 +529,9 @@ static void em_6502_init(arguments_t *args) {
    // It's needed when rdy is not being explicitely sampled
    master_nordy = (args->machine == MACHINE_MASTER) && (args->idx_rdy < 0);
 
+   // The interrupt vectors of these are &0D00 or in the MOS
+   acorn_vectors = (args->machine == MACHINE_BEEB) || (args->machine == MACHINE_MASTER) || (args->machine == MACHINE_ELK);
+
    if (args->cpu_type == CPU_65C02_ARLET) {
       // Arlet's 65C02 is really an NMOS 6502 with extra instructions
       // The NMOS instructions have NMOS cycle counts
@@ -627,6 +631,12 @@ static int em_6502_match_interrupt(sample_t *sample_q, int num_samples) {
       // If not, then we use a heuristic, based on what we expect to see on the data
       // bus in cycles 2, 3 and 4, i.e. PCH, PCL, PSW
       if (sample_q[2].data == ((PC >> 8) & 0xff) && sample_q[3].data == (PC & 0xff)) {
+         // PLA at &9AA3 looks the same if it pulls &A3 and the byte below that is &9A,
+         // so see that it goes on at the address in a vector
+         int vector = sample_q[5].data | (sample_q[6].data << 8);
+         if (acorn_vectors && vector < 0xc000 && vector != 0x0d00) {
+            return 0;
+         }
          // Now test unused flag is 1, B is 0
          if ((sample_q[4].data & 0x30) == 0x20) {
             // Finally test all other known flags match
@@ -1027,6 +1037,10 @@ static char *em_6502_get_state(char *buffer) {
 static int em_6502_get_and_clear_fail() {
    int ret = failflag;
    failflag = 0;
+   if (ret) {
+      // It may have lost its place, and so the 1MHz clock
+      mhz1_phase_sure = 0;
+   }
    return ret;
 }
 
