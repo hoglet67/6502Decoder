@@ -83,6 +83,7 @@ static int aland        = 0;
 static int c02          = 0;
 static int bbctube      = 0;
 static int master_nordy = 0;
+static int acorn_vectors = 0;
 
 // Which half of the Master's 1MHz clock an access begins in, and whether a store has proven it
 static int mhz1_phase      = 1;
@@ -528,6 +529,9 @@ static void em_6502_init(arguments_t *args) {
    // It's needed when rdy is not being explicitely sampled
    master_nordy = (args->machine == MACHINE_MASTER) && (args->idx_rdy < 0);
 
+   // The interrupt vectors of these are &0D00 or in the MOS
+   acorn_vectors = (args->machine == MACHINE_BEEB) || (args->machine == MACHINE_MASTER) || (args->machine == MACHINE_ELK);
+
    if (args->cpu_type == CPU_65C02_ARLET) {
       // Arlet's 65C02 is really an NMOS 6502 with extra instructions
       // The NMOS instructions have NMOS cycle counts
@@ -627,6 +631,12 @@ static int em_6502_match_interrupt(sample_t *sample_q, int num_samples) {
       // If not, then we use a heuristic, based on what we expect to see on the data
       // bus in cycles 2, 3 and 4, i.e. PCH, PCL, PSW
       if (sample_q[2].data == ((PC >> 8) & 0xff) && sample_q[3].data == (PC & 0xff)) {
+         // PLA at &9AA3 looks the same if it pulls &A3 and the byte below that is &9A,
+         // so see that it goes on at the address in a vector
+         int vector = sample_q[5].data | (sample_q[6].data << 8);
+         if (acorn_vectors && vector < 0xc000 && vector != 0x0d00) {
+            return 0;
+         }
          // Now test unused flag is 1, B is 0
          if ((sample_q[4].data & 0x30) == 0x20) {
             // Finally test all other known flags match
