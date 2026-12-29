@@ -1,0 +1,140 @@
+00000001 :   20AE : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000007 :   20B1 : EA       : NOP            : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000009 :   20B2 : 91 72    : STA (72),Y     : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000011 :   20B4 : E0 0C    : CPX #0C        : A=00 X=04 Y=6E SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000013 :   20B6 : A0 6F    : LDY #6F        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+00000015 :   20B8 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000017 :   20BA : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000001D :   20BD : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000001F :   20BE : 91 74    : STA (74),Y     : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000027 :   20C0 : E0 0D    : CPX #0D        : A=00 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000029 :   20C2 : A2 04    : LDX #04        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+0000002B :   20C4 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000002D :   20C6 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000033 :   20C9 : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000035 :   20CA : 81 6C    : STA (6C,X)     : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000003D :   20CC : E0 0E    : CPX #0E        : A=00 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+0000003F :   20CE : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000041 :   20D0 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000047 :   20D3 : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000049 :   20D4 : AD C0 FE : LDA FEC0       : A=20 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+0000004D :   20D7 : E0 0F    : CPX #0F        : A=20 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+0000004F :   20D9 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000051 :   20DB : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000057 :   20DE : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000059 :   20DF : 8D C0 FE : STA FEC0       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000005D :   20E2 : E0 10    : CPX #10        : A=00 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+0000005F :   20E4 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000061 :   20E6 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000067 :   20E9 : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000069 :   20EA : B2 76    : LDA (76)       : A=20 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+0000006E :   20EC : E0 11    : CPX #11        : A=20 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000070 :   20EE : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000072 :   20F0 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000077 :   20F3 : EA       : NOP            : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000079 :   20F4 : 92 76    : STA (76)       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000007E :   20F6 : E0 12    : CPX #12        : A=00 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000080 :   20F8 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000082 :   20FA : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000087 :   20FD : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+0000008A :   20FF : AD 6E FE : LDA FE6E       : A=80 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+0000008F :   2102 : E0 13    : CPX #13        : A=80 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+00000091 :   2104 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000093 :   2106 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000099 :   2109 : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+0000009C :   210B : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000A1 :   210E : E0 14    : CPX #14        : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000A3 :   2110 : A2 00    : LDX #00        : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000A5 :   2112 : A9 00    : LDA #00        : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000A7 :   2114 : 8D 6E FE : STA FE6E       : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000AD :   2117 : 24 71    : BIT 71         : A=00 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000B0 :   2119 : 9D 6E FE : STA FE6E,X     : A=00 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000B7 :   211C : E0 15    : CPX #15        : A=00 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000B9 :   211E : A9 00    : LDA #00        : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000BB :   2120 : 8D 6E FE : STA FE6E       : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000C1 :   2123 : 24 71    : BIT 71         : A=00 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000C4 :   2125 : B2 70    : LDA (70)       : A=80 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000CB :   2127 : E0 16    : CPX #16        : A=80 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000CD :   2129 : A0 6E    : LDY #6E        : A=80 X=00 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+000000CF :   212B : A9 00    : LDA #00        : A=00 X=00 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000D1 :   212D : 8D 6E FE : STA FE6E       : A=00 X=00 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000D7 :   2130 : 24 71    : BIT 71         : A=00 X=00 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000DA :   2132 : B1 72    : LDA (72),Y     : A=80 X=00 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000E1 :   2134 : E0 17    : CPX #17        : A=80 X=00 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000E3 :   2136 : A0 6F    : LDY #6F        : A=80 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+000000E5 :   2138 : A9 00    : LDA #00        : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000E7 :   213A : 8D 6E FE : STA FE6E       : A=00 X=00 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000ED :   213D : 24 71    : BIT 71         : A=00 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000000F0 :   213F : B1 74    : LDA (74),Y     : A=80 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000F7 :   2141 : E0 18    : CPX #18        : A=80 X=00 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000000F9 :   2143 : A2 04    : LDX #04        : A=80 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+000000FB :   2145 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000000FD :   2147 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000103 :   214A : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+00000106 :   214C : A1 6C    : LDA (6C,X)     : A=80 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+0000010D :   214E : E0 19    : CPX #19        : A=80 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+0000010F :   2150 : F8       : SED            : A=80 X=04 Y=6F SP=?? N=1 V=1 D=1 I=1 Z=0 C=0
+00000111 :   2151 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=1 I=1 Z=1 C=0
+00000113 :   2153 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=1 I=1 Z=1 C=0
+00000119 :   2156 : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=1 I=1 Z=1 C=0
+0000011C :   2158 : 72 70    : ADC (70)       : A=80 X=04 Y=6F SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+00000124 :   215A : E0 1A    : CPX #1A        : A=80 X=04 Y=6F SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+00000126 :   215C : D8       : CLD            : A=80 X=04 Y=6F SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000128 :   215D : A0 6E    : LDY #6E        : A=80 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+0000012A :   215F : F8       : SED            : A=80 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=0 C=0
+0000012C :   2160 : A9 00    : LDA #00        : A=00 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=1 C=0
+0000012E :   2162 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=1 C=0
+00000133 :   2165 : 24 71    : BIT 71         : A=00 X=04 Y=6E SP=?? N=1 V=1 D=1 I=1 Z=1 C=0
+00000136 :   2167 : 71 72    : ADC (72),Y     : A=80 X=04 Y=6E SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+0000013E :   2169 : E0 1B    : CPX #1B        : A=80 X=04 Y=6E SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+00000140 :   216B : D8       : CLD            : A=80 X=04 Y=6E SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+00000142 :   216C : A2 04    : LDX #04        : A=80 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+00000144 :   216E : F8       : SED            : A=80 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=0 C=0
+00000146 :   216F : A9 00    : LDA #00        : A=00 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=1 C=0
+00000148 :   2171 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6E SP=?? N=0 V=0 D=1 I=1 Z=1 C=0
+0000014D :   2174 : 24 71    : BIT 71         : A=00 X=04 Y=6E SP=?? N=1 V=1 D=1 I=1 Z=1 C=0
+00000150 :   2176 : 61 6C    : ADC (6C,X)     : A=80 X=04 Y=6E SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+00000158 :   2178 : E0 1C    : CPX #1C        : A=80 X=04 Y=6E SP=?? N=1 V=0 D=1 I=1 Z=0 C=0
+0000015A :   217A : D8       : CLD            : A=80 X=04 Y=6E SP=?? N=1 V=0 D=0 I=1 Z=0 C=0
+0000015C :   217B : A9 00    : LDA #00        : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+0000015E :   217D : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
+00000163 :   2180 : 24 71    : BIT 71         : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+00000166 :   2182 : 92 70    : STA (70)       : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+0000016D :   2184 : E0 1D    : CPX #1D        : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+0000016F :   2186 : A0 6E    : LDY #6E        : A=00 X=04 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+00000171 :   2188 : A9 00    : LDA #00        : A=00 X=04 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000173 :   218A : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6E SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000179 :   218D : 24 71    : BIT 71         : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+0000017C :   218F : 91 72    : STA (72),Y     : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+00000183 :   2191 : E0 1E    : CPX #1E        : A=00 X=04 Y=6E SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+00000185 :   2193 : A0 6F    : LDY #6F        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+00000187 :   2195 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+00000189 :   2197 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+0000018F :   219A : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+00000192 :   219C : 91 74    : STA (74),Y     : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+00000199 :   219E : E0 1F    : CPX #1F        : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+0000019B :   21A0 : A2 04    : LDX #04        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+0000019D :   21A2 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+0000019F :   21A4 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001A5 :   21A7 : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001A8 :   21A9 : 81 6C    : STA (6C,X)     : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001AF :   21AB : E0 20    : CPX #20        : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000001B1 :   21AD : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001B3 :   21AF : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001B9 :   21B2 : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001BC :   21B4 : AD C0 FE : LDA FEC0       : A=20 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+000001C0 :   21B7 : E0 21    : CPX #21        : A=20 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000001C2 :   21B9 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001C4 :   21BB : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001C9 :   21BE : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001CC :   21C0 : 8D C0 FE : STA FEC0       : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001D0 :   21C3 : E0 22    : CPX #22        : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000001D2 :   21C5 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001D4 :   21C7 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001D9 :   21CA : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001DC :   21CC : B2 76    : LDA (76)       : A=4F X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=0 C=0
+000001E1 :   21CE : E0 23    : CPX #23        : A=4F X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=0 C=0
+000001E3 :   21D0 : A9 00    : LDA #00        : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001E5 :   21D2 : 8D 6E FE : STA FE6E       : A=00 X=04 Y=6F SP=?? N=0 V=1 D=0 I=1 Z=1 C=0
+000001EB :   21D5 : 24 71    : BIT 71         : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0
+000001EE :   21D7 : 92 76    : STA (76)       : A=00 X=04 Y=6F SP=?? N=1 V=1 D=0 I=1 Z=1 C=0

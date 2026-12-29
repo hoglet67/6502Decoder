@@ -61,6 +61,16 @@ do
     [ ${result} == PASS ] || fails=1
 done
 
+# A recording of 500 cycles from the middle of a program, with the state that was recorded
+# with it. All of it must be right, from the first instruction.
+gunzip < master/short.bin.gz > master/status_short.tmp
+if ${DECODE} --byte --machine=master -a -h -i -s -r -Y --status=master/short.status master/status_short.tmp | cmp -s - master/short.lst; then
+    echo "PASS: 500 cycle recording"
+else
+    echo "FAIL: 500 cycle recording"
+    fails=1
+fi
+
 # What it must refuse
 for bad in "start_a = 100" "start_pc = xyz" "start_flags = NQ" "start_phase = 2" "pc = 1234"
 do

@@ -1,0 +1,11 @@
+# The state 500 cycles before the end of a pass of short.6502
+start_sample = 0
+start_phase = 1
+start_flags = nvdIZc
+start_pc = 20ae
+start_a = 00
+start_x = 04
+start_y = 6e
+start_s = unknown
+start_romsel = 0c
+start_acccon = 0b

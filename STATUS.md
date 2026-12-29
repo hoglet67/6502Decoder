@@ -13,16 +13,16 @@
 
 If whatever made the capture knows that state, `--status=FILE` gives it to the decoder, and the trace is right from the first instruction.
 
-The same capture without and with it:
+So a very short capture is useful too. `test/master/short.bin.gz` is 500 cycles from the middle of a program, recorded on a real Master. Its third instruction, without and with `--status`:
 
 ```
-00000001 :   ???? : 75 A9    : ADC A9,X       : A=?? X=?? Y=?? SP=?? N=? V=? D=? I=? Z=? C=?
+00000009 :   ???? : 91 72    : STA (72),Y     : A=00 X=?? Y=?? SP=?? N=? V=? D=? I=? Z=? C=?
 ```
 ```
-00000002 :   E6A5 : A9 40    : LDA #40        : A=40 X=00 Y=02 SP=?? N=0 V=0 D=0 I=1 Z=0 C=0
+00000009 :   20B2 : 91 72    : STA (72),Y     : A=00 X=04 Y=6E SP=?? N=0 V=0 D=0 I=1 Z=1 C=0
 ```
 
-The first was also out of step: the instruction begins one sample later.
+Without it, none of the 140 addresses in that capture are ever known, as it has no jumps.
 
 ## How to use it
 
@@ -74,4 +74,4 @@ The trace plugin in [acorn-one-rom](https://github.com/fordp2002/acorn-one-rom),
 
 ## Testing
 
-`test/run_status_tests.sh` decodes the Master reset capture from six places in the middle, with the state that the whole trace shows there, and checks that all the rest comes out the same. Run it from the `test` folder.
+`test/run_status_tests.sh` decodes the Master reset capture from six places in the middle, with the state that the whole trace shows there, and checks that all the rest comes out the same. It also decodes `short.bin.gz` with the state that was recorded with it. Run it from the `test` folder.
