@@ -410,8 +410,7 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
              (((op1 & 0xFC) == 0x24) &&    // &FE24-&FE27, the drive control latch, when written only
               (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E || opcode == 0x9C || opcode == 0x9D)) ||
              ((op1 & 0xC0) == 0x40) ||     // &FE40-&FE7F
-             ((op1 & 0xE0) == 0x80) ||     // &FE80-&FE9F
-             ((op1 & 0xE0) == 0xC0)        // &FEC0-&FEDF
+             ((op1 & 0xE0) == 0x80)        // &FE80-&FE9F
             ))) {
             // Use STA/STX/STA to determine 1MHz clock phase
             if (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E) {
