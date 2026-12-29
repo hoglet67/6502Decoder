@@ -27,6 +27,8 @@ int memory_read_raw(int ea);
 
 int memory_read_raw(int ea);
 
+void memory_set_latches(machine_t machine, int rom, int acccon);
+
 void memory_destroy();
 
 int write_bankid(char *buffer, int ea);

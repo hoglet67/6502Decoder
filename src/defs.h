@@ -73,6 +73,25 @@ void write_hex4(char *buffer, int value);
 void write_hex6(char *buffer, int value);
 int  write_s   (char *buffer, const char *s);
 
+// The state before the first instruction, from --status. -1 means unknown.
+typedef struct {
+   int sample;     // Which sample that instruction begins at, from 0
+   int pc;
+   int a;
+   int x;
+   int y;
+   int s;
+   int n;
+   int v;
+   int d;
+   int i;
+   int z;
+   int c;
+   int romsel;     // The last byte written to &FE30
+   int acccon;     // and to &FE34, on a Master
+   int mhz1_phase; // Which half of a Master's 1MHz clock it starts in
+} cpu_status_t;
+
 typedef struct {
    cpu_t cpu_type;
    machine_t machine;
@@ -93,6 +112,7 @@ typedef struct {
    int idx_sb;   // SC/MP only
    int idx_sin;  // SC/MP only
    int vec_rst;
+   char *status_file;
    int show_address;
    int show_hex;
    int show_instruction;
@@ -141,6 +161,7 @@ typedef struct {
    int (*read_memory)(int address);
    char *(*get_state)(char*);
    int (*get_and_clear_fail)();
+   void (*set_status)(cpu_status_t *status); // NULL if not supported
 } cpu_emulator_t;
 
 extern int failflag;

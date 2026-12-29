@@ -92,7 +92,7 @@ static int master_tst = 0;
 // Which half of the Master's 1MHz clock an access in cycle 3 of the next instruction begins in
 static int mhz1_phase = 1;
 
-// A store has proven it
+// A store has proven it, or --status gave it
 static int mhz1_phase_sure = 0;
 
 static InstrType *instr_table;
@@ -663,6 +663,29 @@ static void em_6502_init(arguments_t *args) {
    }
 }
 
+static void em_6502_set_status(cpu_status_t *status) {
+   PC = status->pc;
+   A  = status->a;
+   X  = status->x;
+   Y  = status->y;
+   if (status->s >= 0) {
+      S = status->s; // otherwise leave what --sp gave
+   }
+   N  = status->n;
+   V  = status->v;
+   D  = status->d;
+   I  = status->i;
+   Z  = status->z;
+   C  = status->c;
+   if (status->mhz1_phase >= 0) {
+      mhz1_phase = status->mhz1_phase;
+      mhz1_phase_sure = 1;
+   }
+   if (status->acccon >= 0) {
+      master_tst = (status->acccon >> 6) & 1;
+   }
+}
+
 static int em_6502_match_interrupt(sample_t *sample_q, int num_samples) {
    // Check we have enough valid samples
    if (num_samples < 7) {
@@ -1111,7 +1134,8 @@ cpu_emulator_t em_6502 = {
    .get_PB = em_6502_get_PB,
    .read_memory = em_6502_read_memory,
    .get_state = em_6502_get_state,
-   .get_and_clear_fail = em_6502_get_and_clear_fail
+   .get_and_clear_fail = em_6502_get_and_clear_fail,
+   .set_status = em_6502_set_status
 };
 
 // ====================================================================
