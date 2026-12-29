@@ -85,6 +85,10 @@ static int bbctube      = 0;
 static int master_nordy = 0;
 static int acorn_vectors = 0;
 
+// Master ACCCON bit 6 (TST): reads of &FC00-&FEFF come from the MOS ROM, at full speed.
+// Writes still go to the devices.
+static int master_tst = 0;
+
 // Which half of the Master's 1MHz clock an access in cycle 3 of the next instruction begins in
 static int mhz1_phase = 1;
 
@@ -465,7 +469,12 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
    if (master_nordy) {
       if (instr->len == 3) {
          int write = opcode == 0x8C || opcode == 0x8D || opcode == 0x8E || opcode == 0x9C || opcode == 0x9D;
-         if (is_master_1mhz((op2 << 8) | op1, write)) {
+         if (master_tst && instr->optype != RMWOP) {
+            // Only a write gets as far as the device. A dummy read before it does not.
+            if (instr->optype == WRITEOP && is_master_1mhz((op2 << 8) | op1, 1)) {
+               cycle_count += get_1mhz_cycles(sample_q, cycle_count - 1, 1);
+            }
+         } else if (is_master_1mhz((op2 << 8) | op1, write)) {
             // Use STA/STX/STA to determine 1MHz clock phase
             if (opcode == 0x8C || opcode == 0x8D || opcode == 0x8E) {
                learn_1mhz_phase(sample_q, 3);
@@ -478,7 +487,7 @@ static int get_num_cycles(sample_t *sample_q, int intr_seen) {
                cycle_count += 1 + mhz1_phase;
             }
          }
-      } else if (is_master_1mhz(get_indirect_ea(sample_q, instr), instr->optype == WRITEOP)) {
+      } else if ((!master_tst || instr->optype == WRITEOP) && is_master_1mhz(get_indirect_ea(sample_q, instr), instr->optype == WRITEOP)) {
          // The cycle that accesses the device. In decimal mode there is one more after it.
          int last = cycle_count - 1 - (instr->decimalcorrect && D == 1);
          cycle_count += get_1mhz_cycles(sample_q, last, instr->optype == WRITEOP);
@@ -712,6 +721,7 @@ static void em_6502_reset(sample_t *sample_q, int num_cycles, instruction_t *ins
    Z = -1;
    C = -1;
    I = 1;
+   master_tst = 0;
    if (c02) {
       D = 0;
    }
@@ -926,6 +936,9 @@ static void em_6502_emulate(sample_t *sample_q, int num_cycles, instruction_t *i
 
          // Model memory writes based on result seen on bus
          if (ea >= 0) {
+            if (ea == 0xfe34) {
+               master_tst = (operand2 >> 6) & 1;
+            }
             memory_write(operand2,  ea, MEM_DATA);
          }
       }
