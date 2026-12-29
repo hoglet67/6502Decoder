@@ -485,6 +485,27 @@ void memory_init(int size, machine_t machine, int logtube) {
    }
 }
 
+// Set the paging latches, for a trace that starts after they were written. -1 leaves one as it is.
+void memory_set_latches(machine_t machine, int rom, int acccon) {
+   if (rom >= 0) {
+      switch (machine) {
+      case MACHINE_MASTER:
+         set_rom_latch(rom & 0x8f);
+         break;
+      case MACHINE_BEEB:
+      case MACHINE_ELK:
+      case MACHINE_BLITTER:
+         set_rom_latch(rom & 0xf);
+         break;
+      default:
+         break;
+      }
+   }
+   if (acccon >= 0 && machine == MACHINE_MASTER) {
+      set_acccon_latch(acccon & 0xff);
+   }
+}
+
 void memory_destroy() {
    if (swrom) {
       free(swrom);

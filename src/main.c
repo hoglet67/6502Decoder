@@ -94,6 +94,8 @@ arguments_t arguments;
 // This is a global, so it's visible to the emulator functions
 int triggered = 0;
 
+static int start_sample = 0; // From --status: where the first instruction begins
+
 // indicate state prediction failed
 int failflag = 0;
 
@@ -162,6 +164,18 @@ Each of the three nibbles has the same semantics:\n\
 Examples:\n\
  --mem=00F models (and verifies) all accesses, but with minimal extra logging\n\
  --mem=F0F would additional log all writes\n\
+\n\
+The --status= option gives the state of a 6502/65C02 before the first\n\
+instruction, for a capture that doesn't start at a reset. FILE has lines like\n\
+\"start_a = 1F\". Other lines are ignored, as is any value of \"unknown\":\n\
+ - start_sample: where that instruction begins, in decimal (default 0). The\n\
+   samples before it are skipped, but still counted\n\
+ - start_pc, start_a, start_x, start_y, start_s: registers, in hex\n\
+ - start_flags: e.g. NvdIz?, a capital if set, else a small letter, or ?\n\
+ - start_romsel, start_acccon: what was last written to a Beeb, Electron or\n\
+   Master's ROM latch, and to a Master's &FE34, in hex\n\
+ - start_phase: 0 or 1, which half of a Master's 1MHz clock it is in. This\n\
+   matters only if rdy is not connected\n\
 \n";
 
 static char args_doc[] = "[FILENAME]";
@@ -198,6 +212,7 @@ enum {
    KEY_MEM,
    KEY_SP,
    KEY_SKIP,
+   KEY_STATUS,
    KEY_BLOCK,
    KEY_SKEW,
    KEY_SKEW_RD,
@@ -309,6 +324,7 @@ static struct argp_option options[] = {
    { "bbctube",    KEY_BBCTUBE,         0,                   0, "BBC tube protocol decoding",                        GROUP_GENERAL},
    { "mem",            KEY_MEM,     "HEX", OPTION_ARG_OPTIONAL, "Memory modelling (see above)",                      GROUP_GENERAL},
    { "skip",          KEY_SKIP,     "HEX", OPTION_ARG_OPTIONAL, "Skip the first n samples",                          GROUP_GENERAL},
+   { "status",      KEY_STATUS,    "FILE",                   0, "Start with the registers, flags and paging given in FILE (6502/65C02 only)", GROUP_GENERAL},
    { "block",        KEY_BLOCK,     "HEX", OPTION_ARG_OPTIONAL, "Set the buffer block size (default=800000)",        GROUP_GENERAL},
    { "skew",          KEY_SKEW,    "SKEW", OPTION_ARG_OPTIONAL, "Skew the data bus by +/- n samples",                GROUP_GENERAL},
    { "skew_rd",    KEY_SKEW_RD,    "SKEW", OPTION_ARG_OPTIONAL, "Skew the data bus by +/- n samples for read data",  GROUP_GENERAL},
@@ -519,6 +535,9 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
       } else {
          arguments->xs_flag = UNDEFINED;
       }
+      break;
+   case KEY_STATUS:
+      arguments->status_file = arg;
       break;
    case KEY_SKIP:
       if (arg && strlen(arg) > 0) {
@@ -1396,9 +1415,17 @@ void decode(FILE *stream) {
       fseek(stream, arguments.skip * (arguments.byte ? 1 : 2), SEEK_SET);
    }
 
+   // Drop the samples before the one that --status is for. The input can be a pipe, so read them.
+   for (int i = 0; i < start_sample * (arguments.byte ? 1 : 2); i++) {
+      if (fgetc(stream) == EOF) {
+         fprintf(stderr, "the samples end before start_sample\n");
+         exit(2);
+      }
+   }
+
    // Common to all sampling modes
    s.type = UNKNOWN;
-   s.sample_count = 1;
+   s.sample_count = 1 + start_sample;
    s.cycle_count = 1;
    s.rnw  = -1;
    s.rst  = -1;
@@ -1594,6 +1621,107 @@ void decode(FILE *stream) {
 
 
 // ====================================================================
+// Status file
+// ====================================================================
+
+// Read "name = value" lines. Names that aren't in the table are ignored, so the
+// file can have other things in it. Return 0 if it can't be used.
+
+static int read_status(char *filename, cpu_status_t *status) {
+   struct {
+      const char *name;
+      int *value;
+      int base;
+      long max;
+   } fields[] = {
+      { "start_sample", &status->sample,     10, 0x3fffffff},
+      { "start_pc",     &status->pc,         16, 0xffff},
+      { "start_a",      &status->a,          16, 0xff},
+      { "start_x",      &status->x,          16, 0xff},
+      { "start_y",      &status->y,          16, 0xff},
+      { "start_s",      &status->s,          16, 0xff},
+      { "start_romsel", &status->romsel,     16, 0xff},
+      { "start_acccon", &status->acccon,     16, 0xff},
+      { "start_phase",  &status->mhz1_phase, 10, 1},
+      { NULL, NULL, 0, 0}
+   };
+   struct {
+      char name;
+      int *value;
+   } flags[] = {
+      { 'N', &status->n}, { 'V', &status->v}, { 'D', &status->d},
+      { 'I', &status->i}, { 'Z', &status->z}, { 'C', &status->c}
+   };
+
+   for (int i = 0; fields[i].name; i++) {
+      *fields[i].value = -1;
+   }
+   for (int i = 0; i < 6; i++) {
+      *flags[i].value = -1;
+   }
+
+   FILE *file = fopen(filename, "r");
+   if (file == NULL) {
+      perror("failed to open status file");
+      return 0;
+   }
+
+   char line[256];
+   char name[64];
+   char value[64];
+   int found = 0;
+   int ok = 1;
+   while (ok && fgets(line, sizeof(line), file)) {
+      if (sscanf(line, " %63[a-z_] = %63s", name, value) != 2) {
+         continue;
+      }
+      if (!strcmp(name, "start_flags")) {
+         // A capital is a flag that's set, a small letter one that's clear, and ? one that's unknown
+         found = 1;
+         for (char *c = value; *c && ok; c++) {
+            int i = 0;
+            while (i < 6 && (*c & 0xdf) != flags[i].name) {
+               i++;
+            }
+            if (i < 6) {
+               *flags[i].value = !(*c & 0x20);
+            } else if (*c != '?') {
+               ok = 0;
+            }
+         }
+      } else {
+         for (int i = 0; fields[i].name; i++) {
+            if (!strcmp(name, fields[i].name)) {
+               found = 1;
+               if (strcmp(value, "unknown")) {
+                  char *end;
+                  long number = strtol(value, &end, fields[i].base);
+                  if (*end || number < 0 || number > fields[i].max) {
+                     ok = 0;
+                  } else {
+                     *fields[i].value = number;
+                  }
+               }
+            }
+         }
+      }
+      if (!ok) {
+         fprintf(stderr, "bad value in status file: %s = %s\n", name, value);
+      }
+   }
+   fclose(file);
+
+   if (ok && !found) {
+      fprintf(stderr, "no start_ values in status file\n");
+      ok = 0;
+   }
+   if (status->sample < 0) {
+      status->sample = 0;
+   }
+   return ok;
+}
+
+// ====================================================================
 // Main program entry point
 // ====================================================================
 
@@ -1614,6 +1742,7 @@ int main(int argc, char *argv[]) {
    arguments.debug            = 0;
    arguments.mem_model        = 0;
    arguments.skip             = 0;
+   arguments.status_file      = NULL;
    arguments.block            = DEFAULT_BLOCK;
    arguments.skew_rd          = UNSPECIFIED;
    arguments.skew_wr          = UNSPECIFIED;
@@ -1973,6 +2102,20 @@ int main(int argc, char *argv[]) {
    arlet = (arguments.cpu_type == CPU_6502_ARLET || arguments.cpu_type == CPU_65C02_ARLET);
 
    em->init(&arguments);
+
+   if (arguments.status_file) {
+      cpu_status_t status;
+      if (!em->set_status) {
+         fprintf(stderr, "--status is only applicable to the 6502/65C02\n");
+         return 1;
+      }
+      if (!read_status(arguments.status_file, &status)) {
+         return 2;
+      }
+      start_sample = status.sample;
+      em->set_status(&status);
+      memory_set_latches(arguments.machine, status.romsel, status.acccon);
+   }
 
    if (arguments.profile) {
       profiler_init(em);

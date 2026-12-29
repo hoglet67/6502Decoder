@@ -1,0 +1,255 @@
+\ The program in short.bin.gz, recorded from a real Master 128's data bus, one byte per
+\ cycle. Assemble with BeebASM. It uses each addressing mode on a 1MHz device, in both
+\ halves of the 1MHz clock: storing to the VIA sets which half, then NOP or BIT zp (2 or 3
+\ cycles) chooses. &FE6E is the user VIA's IER, where storing 0 does nothing.
+\ The recording is the last 500 cycles before .last.
+CPU 1
+ORG &2000
+.start
+LDA #&6E
+STA &70
+LDA #&FE
+STA &71
+LDA #&00
+STA &72
+LDA #&FE
+STA &73
+LDA #&FF
+STA &74
+LDA #&FD
+STA &75
+LDA #&C0
+STA &76
+LDA #&FE
+STA &77
+STZ &78
+STZ &79
+.loop
+PHP
+SEI
+CLD
+.first
+LDA #0
+STA &FE6E
+NOP
+LDA &FE6E
+CPX #&01
+LDA #0
+STA &FE6E
+NOP
+STA &FE6E
+CPX #&02
+LDX #0
+LDA #0
+STA &FE6E
+NOP
+STA &FE6E,X
+CPX #&03
+LDA #0
+STA &FE6E
+NOP
+LDA (&70)
+CPX #&04
+LDY #&6E
+LDA #0
+STA &FE6E
+NOP
+LDA (&72),Y
+CPX #&05
+LDY #&6F
+LDA #0
+STA &FE6E
+NOP
+LDA (&74),Y
+CPX #&06
+LDX #4
+LDA #0
+STA &FE6E
+NOP
+LDA (&6C,X)
+CPX #&07
+SED
+LDA #0
+STA &FE6E
+NOP
+ADC (&70)
+CPX #&08
+CLD
+LDY #&6E
+SED
+LDA #0
+STA &FE6E
+NOP
+ADC (&72),Y
+CPX #&09
+CLD
+LDX #4
+SED
+LDA #0
+STA &FE6E
+NOP
+ADC (&6C,X)
+CPX #&0A
+CLD
+LDA #0
+STA &FE6E
+NOP
+STA (&70)
+CPX #&0B
+LDY #&6E
+LDA #0
+STA &FE6E
+NOP
+STA (&72),Y
+CPX #&0C
+LDY #&6F
+LDA #0
+STA &FE6E
+NOP
+STA (&74),Y
+CPX #&0D
+LDX #4
+LDA #0
+STA &FE6E
+NOP
+STA (&6C,X)
+CPX #&0E
+LDA #0
+STA &FE6E
+NOP
+LDA &FEC0
+CPX #&0F
+LDA #0
+STA &FE6E
+NOP
+STA &FEC0
+CPX #&10
+LDA #0
+STA &FE6E
+NOP
+LDA (&76)
+CPX #&11
+LDA #0
+STA &FE6E
+NOP
+STA (&76)
+CPX #&12
+LDA #0
+STA &FE6E
+BIT &71
+LDA &FE6E
+CPX #&13
+LDA #0
+STA &FE6E
+BIT &71
+STA &FE6E
+CPX #&14
+LDX #0
+LDA #0
+STA &FE6E
+BIT &71
+STA &FE6E,X
+CPX #&15
+LDA #0
+STA &FE6E
+BIT &71
+LDA (&70)
+CPX #&16
+LDY #&6E
+LDA #0
+STA &FE6E
+BIT &71
+LDA (&72),Y
+CPX #&17
+LDY #&6F
+LDA #0
+STA &FE6E
+BIT &71
+LDA (&74),Y
+CPX #&18
+LDX #4
+LDA #0
+STA &FE6E
+BIT &71
+LDA (&6C,X)
+CPX #&19
+SED
+LDA #0
+STA &FE6E
+BIT &71
+ADC (&70)
+CPX #&1A
+CLD
+LDY #&6E
+SED
+LDA #0
+STA &FE6E
+BIT &71
+ADC (&72),Y
+CPX #&1B
+CLD
+LDX #4
+SED
+LDA #0
+STA &FE6E
+BIT &71
+ADC (&6C,X)
+CPX #&1C
+CLD
+LDA #0
+STA &FE6E
+BIT &71
+STA (&70)
+CPX #&1D
+LDY #&6E
+LDA #0
+STA &FE6E
+BIT &71
+STA (&72),Y
+CPX #&1E
+LDY #&6F
+LDA #0
+STA &FE6E
+BIT &71
+STA (&74),Y
+CPX #&1F
+LDX #4
+LDA #0
+STA &FE6E
+BIT &71
+STA (&6C,X)
+CPX #&20
+LDA #0
+STA &FE6E
+BIT &71
+LDA &FEC0
+CPX #&21
+LDA #0
+STA &FE6E
+BIT &71
+STA &FEC0
+CPX #&22
+LDA #0
+STA &FE6E
+BIT &71
+LDA (&76)
+CPX #&23
+LDA #0
+STA &FE6E
+BIT &71
+STA (&76)
+CPX #&24
+.last
+PLP
+INC &78
+BNE again
+INC &79
+LDA &79
+CMP #64
+BEQ done
+.again
+JMP loop
+.done
+RTS
+.end
+SAVE "SHORT",start,end
